@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متوسطتنا الرقمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- شاشة الدخول (في المنتصف تماماً) -->
+  <section id="landing-view" class="center-stage">
+    <div class="hero-card">
+      <div class="badge-pill">PORTAL // 2026</div>
+      <h1>متوسطتنا الرقمية</h1>
+      <p>المنصة الرسمية للأخبار، الفروض والاختبارات، الأعضاء، والقوانين.</p>
+      <button id="login-google-btn" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg>
+        الدخول عبر Google
+      </button>
+      <div id="auth-error" class="error-msg"></div>
+    </div>
+  </section>
+
+  <!-- المنصة الرئيسية بعد الدخول -->
+  <div id="app-view" style="display:none;">
+    <aside class="sidebar">
+      <div class="profile-box">
+        <div id="user-avatar" class="avatar">Z</div>
+        <div>
+          <h3 id="user-name">...</h3>
+          <span id="user-role" class="role-badge">MEMBER</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="news">الأخبار</button>
+        <button class="nav-btn" data-tab="exams">الفروض والاختبارات</button>
+        <button class="nav-btn" data-tab="members">الأعضاء</button>
+        <button class="nav-btn" data-tab="rules">القوانين</button>
+        <button id="console-tab" class="nav-btn console-nav" data-tab="console" style="display:none;">&gt;_ Console</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="btn-ghost">تبديل المظهر</button>
+        <button id="logout-btn" class="btn-ghost danger">خروج</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="container">
+        <!-- صندوق النشر (يظهر فقط لـ Owner / Alpha / VIP) -->
+        <div id="post-box" class="card post-creator" style="display:none;">
+          <div class="creator-row">
+            <select id="post-category">
+              <option value="news">قسم: الأخبار</option>
+              <option value="exams">قسم: الفروض والاختبارات</option>
+            </select>
+            <input id="post-title" placeholder="عنوان المنشور..." />
+          </div>
+          <textarea id="post-body" rows="3" placeholder="اكتب التفاصيل هنا..."></textarea>
+          <button id="publish-post-btn" class="btn-primary">نشر الآن</button>
+        </div>
+
+        <!-- محتوى الأقسام -->
+        <div id="feed"></div>
+
+        <!-- كونسول الأوامر الخاص بالـ Owner -->
+        <div id="console-box" class="card terminal" style="display:none;" dir="ltr">
+          <div class="terminal-header">SYSTEM CONSOLE // OWNER ACCESS</div>
+          <pre id="cmd-output">Type /help to see available commands.</pre>
+          <div class="terminal-input-row">
+            <span>&gt;</span>
+            <input id="cmd-input" placeholder="/rank set user@gmail.com alpha" autocomplete="off" />
+            <button id="cmd-run" class="btn-primary">RUN</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
