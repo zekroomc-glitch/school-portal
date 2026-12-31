@@ -36,7 +36,8 @@ const LANGUAGES = {
     noStaff: "لا يوجد مشرفون برتبة OWNER أو ALPH حالياً.",
     accountTitle: "إعدادات الحساب والمظهر",
     nameLabel: "الاسم", photoLabel: "الصورة الشخصية (رفع من الجهاز أو رابط)",
-    langLabel: "اللغة والاتجاه", colorLabel: "اللون الثانوي (كل الألوان)",
+    langLabel: "اللغة والاتجاه", colorLabel: "اللون الثانوي (رمادي أو وردي)",
+    grayLabel: "رمادي", pinkLabel: "وردي",
     saveAccount: "حفظ التغييرات", savedMsg: "تم حفظ التغييرات بنجاح!",
     rulesTitle: "قوانين المنصة (100 بند)"
   },
@@ -52,9 +53,10 @@ const LANGUAGES = {
     postTitlePh: "Titre de la publication...", postBodyPh: "Écrire le contenu...",
     noPosts: "Aucune publication dans cette section.",
     noStaff: "Aucun modérateur OWNER ou ALPH.",
-    accountTitle: "Paramètres du compte et de l'apparence",
+    accountTitle: "Paramètres du compte",
     nameLabel: "Nom", photoLabel: "Photo de profil (fichier ou URL)",
-    langLabel: "Langue et direction", colorLabel: "Couleur secondaire",
+    langLabel: "Langue et direction", colorLabel: "Couleur secondaire (Gris ou Rose)",
+    grayLabel: "Gris", pinkLabel: "Rose",
     saveAccount: "Enregistrer", savedMsg: "Modifications enregistrées !",
     rulesTitle: "Règles de la plateforme (100 articles)"
   },
@@ -70,9 +72,10 @@ const LANGUAGES = {
     postTitlePh: "Post title...", postBodyPh: "Write post content...",
     noPosts: "No posts in this section yet.",
     noStaff: "No OWNER or ALPH staff found.",
-    accountTitle: "Account & Appearance Settings",
+    accountTitle: "Account Settings",
     nameLabel: "Name", photoLabel: "Profile Picture (upload or URL)",
-    langLabel: "Language & Direction", colorLabel: "Secondary Color",
+    langLabel: "Language & Direction", colorLabel: "Secondary Color (Gray or Pink)",
+    grayLabel: "Gray", pinkLabel: "Pink",
     saveAccount: "Save Changes", savedMsg: "Changes saved!",
     rulesTitle: "Platform Rules (100 items)"
   },
@@ -88,9 +91,10 @@ const LANGUAGES = {
     postTitlePh: "게시글 제목...", postBodyPh: "내용을 입력하세요...",
     noPosts: "이 섹션에 게시글이 없습니다.",
     noStaff: "OWNER 또는 ALPH 운영진이 없습니다.",
-    accountTitle: "계정 및 외관 설정",
+    accountTitle: "계정 설정",
     nameLabel: "이름", photoLabel: "프로필 사진 (파일 또는 URL)",
-    langLabel: "언어 및 방향", colorLabel: "보조 색상",
+    langLabel: "언어 및 방향", colorLabel: "보조 색상 (회색 또는 핑크)",
+    grayLabel: "회색", pinkLabel: "핑크",
     saveAccount: "변경 사항 저장", savedMsg: "저장되었습니다!",
     rulesTitle: "플랫폼 규칙 (100개 항목)"
   },
@@ -106,9 +110,10 @@ const LANGUAGES = {
     postTitlePh: "帖子标题...", postBodyPh: "输入帖子内容...",
     noPosts: "该栏目暂无帖子。",
     noStaff: "暂无 OWNER 或 ALPH 管理员。",
-    accountTitle: "账号与外观设置",
+    accountTitle: "账号设置",
     nameLabel: "名称", photoLabel: "头像（上传或链接）",
-    langLabel: "语言与方向", colorLabel: "次要颜色",
+    langLabel: "语言与方向", colorLabel: "次要颜色（灰色或粉色）",
+    grayLabel: "灰色", pinkLabel: "粉色",
     saveAccount: "保存更改", savedMsg: "已保存！",
     rulesTitle: "平台规则（100条）"
   },
@@ -124,9 +129,10 @@ const LANGUAGES = {
     postTitlePh: "投稿タイトル...", postBodyPh: "本文を入力...",
     noPosts: "このセクションにはまだ投稿がありません。",
     noStaff: "OWNER または ALPH の運営がいません。",
-    accountTitle: "アカウント・外観設定",
+    accountTitle: "アカウント設定",
     nameLabel: "名前", photoLabel: "プロフィール画像（ファイルまたはURL）",
-    langLabel: "言語と向き", colorLabel: "サブカラー",
+    langLabel: "言語と向き", colorLabel: "サブカラー（グレーまたはピンク）",
+    grayLabel: "グレー", pinkLabel: "ピンク",
     saveAccount: "変更を保存", savedMsg: "保存しました！",
     rulesTitle: "プラットフォームルール（100項目）"
   }
@@ -141,32 +147,14 @@ const RULE_TEMPLATES = {
   ja: (n) => `ルール ${n}：規定を守り、運営・教員・メンバーを尊重してください。`
 };
 
-const COLOR_SWATCHES = [
-  "#3b82f6", "#ef4444", "#22c55e", "#eab308", "#a855f7",
-  "#ec4899", "#06b6d4", "#f97316", "#14b8a6", "#ffffff"
-];
-
 let currentLang = localStorage.getItem("portal_lang") || "ar";
-let currentAccent = localStorage.getItem("portal_accent") || "#3b82f6";
+let currentAccent = localStorage.getItem("portal_accent") === "pink" ? "pink" : "gray";
 let draftAvatarData = "";
 
-function hexToRgb(hex) {
-  const clean = String(hex || "#3b82f6").replace("#", "").trim();
-  if (clean.length !== 6) return { r: 59, g: 130, b: 246 };
-  const num = parseInt(clean, 16);
-  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-}
-
-function applyAccent(color) {
-  currentAccent = color || "#3b82f6";
-  const { r, g, b } = hexToRgb(currentAccent);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  const contrast = luminance > 0.65 ? "#0b0d12" : "#ffffff";
-
-  const style = document.documentElement.style;
-  style.setProperty("--accent", currentAccent);
-  style.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.22)`);
-  style.setProperty("--accent-contrast", contrast);
+function applyAccent(accent) {
+  currentAccent = accent === "pink" ? "pink" : "gray";
+  document.documentElement.setAttribute("data-accent", currentAccent);
+  document.body.setAttribute("data-accent", currentAccent);
   localStorage.setItem("portal_accent", currentAccent);
 }
 
@@ -191,7 +179,6 @@ function applyLanguage(lang) {
 applyLanguage(currentLang);
 applyAccent(currentAccent);
 
-// تأثير الثلج
 const canvas = document.getElementById("snow-canvas");
 const ctx = canvas.getContext("2d");
 let flakes = [];
@@ -207,8 +194,7 @@ resizeSnow();
 window.addEventListener("resize", resizeSnow);
 (function drawSnow() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const isLight = document.documentElement.getAttribute("data-theme") === "light";
-  ctx.fillStyle = isLight ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.65)";
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
   ctx.beginPath();
   for (const f of flakes) {
     ctx.moveTo(f.x, f.y);
@@ -291,7 +277,7 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = d.data();
     if (!currentUser) return;
     if (currentUser.banned) { signOut(auth); return; }
-    if (currentUser.accent) applyAccent(currentUser.accent);
+    if (currentUser.accent === "pink" || currentUser.accent === "gray") applyAccent(currentUser.accent);
     document.getElementById("landing-view").style.display = "none";
     document.getElementById("app-view").style.display = "flex";
     document.getElementById("user-name").textContent = currentUser.name;
@@ -382,15 +368,15 @@ function render() {
   if (currentTab === "console") {
     const staff = usersCache.filter((u) => isStaffRank(u.role));
     feed.innerHTML = staff.length
-      ? staff.map((u) => `<div class="card member-row"><div class="member-avatar">${u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />` : escapeHtml((u.name || "U")[0]?.toUpperCase())}</div><strong>${escapeHtml(u.name || u.email)}</strong><span class="role-badge">${String(u.role).toUpperCase()}</span></div>`).join("")
-      : `<div class="card post"><p>${cfg.noStaff}</p></div>`;
+      ? staff.map((u) => `<div class="member-row"><div class="member-avatar">${u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />` : escapeHtml((u.name || "U")[0]?.toUpperCase())}</div><strong>${escapeHtml(u.name || u.email)}</strong><span class="role-badge">${String(u.role).toUpperCase()}</span></div>`).join("")
+      : `<div class="post"><p>${cfg.noStaff}</p></div>`;
     return;
   }
 
   if (currentTab === "account") {
     draftAvatarData = currentUser?.photoURL || "";
     feed.innerHTML = `
-      <div class="card">
+      <div class="account-panel">
         <h3>${cfg.accountTitle}</h3>
         <div class="account-grid">
           <div>
@@ -398,7 +384,7 @@ function render() {
               <div id="acc-preview" class="avatar-preview"></div>
               <div>
                 <div><strong>${escapeHtml(currentUser?.name || "")}</strong></div>
-                <div style="color:var(--muted);font-size:14px;">${escapeHtml(currentUser?.email || "")}</div>
+                <div style="color:var(--muted);font-size:15px;">${escapeHtml(currentUser?.email || "")}</div>
                 <span class="role-badge">${String(currentUser?.role || "member").toUpperCase()}</span>
               </div>
             </div>
@@ -422,13 +408,13 @@ function render() {
             </div>
             <div class="account-field">
               <label>${cfg.colorLabel}</label>
-              <div class="color-row">
-                <input id="acc-color" class="color-picker" type="color" value="${escapeHtml(currentAccent)}" />
-                ${COLOR_SWATCHES.map((c) => `<button type="button" class="swatch-btn" data-color="${c}" style="background:${c};"></button>`).join("")}
+              <div class="two-colors">
+                <button type="button" class="accent-choice ${currentAccent === "gray" ? "active" : ""}" data-accent="gray">${cfg.grayLabel}</button>
+                <button type="button" class="accent-choice ${currentAccent === "pink" ? "active" : ""}" data-accent="pink">${cfg.pinkLabel}</button>
               </div>
             </div>
             <button id="acc-save" class="primary-btn" type="button">${cfg.saveAccount}</button>
-            <div id="acc-status" style="margin-top:10px;font-weight:700;color:var(--accent);"></div>
+            <div id="acc-status" style="margin-top:12px;font-weight:900;color:var(--accent);"></div>
           </div>
         </div>
       </div>
@@ -457,11 +443,10 @@ function render() {
       render();
     };
 
-    document.getElementById("acc-color").oninput = (e) => applyAccent(e.target.value);
-    document.querySelectorAll(".swatch-btn").forEach((b) => {
-      b.onclick = () => {
-        applyAccent(b.dataset.color);
-        document.getElementById("acc-color").value = b.dataset.color;
+    document.querySelectorAll(".accent-choice").forEach((btn) => {
+      btn.onclick = () => {
+        applyAccent(btn.dataset.accent);
+        document.querySelectorAll(".accent-choice").forEach((x) => x.classList.toggle("active", x.dataset.accent === currentAccent));
       };
     });
 
@@ -480,18 +465,18 @@ function render() {
 
   if (currentTab === "rules") {
     const lines = getRulesLines(currentLang);
-    feed.innerHTML = `<div class="card rules-box"><h3>${cfg.rulesTitle}</h3><ol class="rules-list">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ol></div>`;
+    feed.innerHTML = `<div class="rules-box"><h3>${cfg.rulesTitle}</h3><ol class="rules-list">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ol></div>`;
     return;
   }
 
   if (currentTab === "members") {
-    feed.innerHTML = usersCache.map((u) => `<div class="card member-row"><div class="member-avatar">${u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />` : escapeHtml((u.name || "U")[0]?.toUpperCase())}</div><strong>${escapeHtml(u.name)}</strong><span class="role-badge">${String(u.role || "member").toUpperCase()}</span></div>`).join("");
+    feed.innerHTML = usersCache.map((u) => `<div class="member-row"><div class="member-avatar">${u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />` : escapeHtml((u.name || "U")[0]?.toUpperCase())}</div><strong>${escapeHtml(u.name)}</strong><span class="role-badge">${String(u.role || "member").toUpperCase()}</span></div>`).join("");
     return;
   }
 
   const filtered = postsCache.filter((p) => p.category === currentTab);
   feed.innerHTML = filtered.length ? filtered.map((p) => `
-    <div class="card post">
+    <div class="post">
       <div class="post-meta"><span>${escapeHtml(p.authorName)}</span><span>${String(p.authorRole || "").toUpperCase()}</span></div>
       <h3>${escapeHtml(p.title)}</h3>
       <p>${escapeHtml(p.body)}</p>
@@ -500,5 +485,5 @@ function render() {
         <button class="react-btn ${p.dislikes?.includes(currentUser?.uid) ? "active" : ""}" onclick="reactPost('${p.id}','dislike')">👎 ${p.dislikes?.length || 0}</button>
       </div>
     </div>
-  `).join("") : `<div class="card post"><p>${cfg.noPosts}</p></div>`;
+  `).join("") : `<div class="post"><p>${cfg.noPosts}</p></div>`;
 }
