@@ -6,6 +6,7 @@
   --text: #f9fafb;
   --muted: #b8c0cc;
   --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.2);
   --accent-contrast: #ffffff;
   --danger: #ef4444;
 }
@@ -18,6 +19,7 @@
   --text: #0f172a;
   --muted: #475569;
   --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.16);
   --accent-contrast: #ffffff;
   --danger: #dc2626;
 }
@@ -54,7 +56,7 @@ html, body {
 .landing-card {
   width: min(500px, 100%);
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent-soft);
   border-radius: 22px;
   padding: 38px;
   text-align: center;
@@ -69,10 +71,22 @@ html, body {
   letter-spacing: 2px;
   padding: 6px 14px;
   border-radius: 999px;
+  background: var(--accent-soft);
   border: 1px solid var(--accent);
   color: var(--accent);
   margin-bottom: 12px;
   font-weight: 700;
+}
+
+.google-btn,
+.primary-btn,
+.post-actions button,
+.cmd-row button,
+.nav-btn.active,
+.react-btn.active {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+  border-color: var(--accent) !important;
 }
 
 .google-btn {
@@ -80,8 +94,6 @@ html, body {
   padding: 15px 18px;
   border-radius: 14px;
   border: none;
-  background: var(--accent);
-  color: var(--accent-contrast);
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
@@ -112,7 +124,7 @@ html, body {
 
 .card {
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent-soft);
   border-radius: 18px;
   padding: 22px;
   width: 100%;
@@ -138,6 +150,16 @@ html, body {
   color: var(--text);
 }
 
+.account-input:focus,
+.post-box input:focus,
+.post-box textarea:focus,
+.post-box select:focus,
+.cmd-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 .post-actions,
 .cmd-row {
   display: flex;
@@ -152,9 +174,7 @@ html, body {
   padding: 13px 20px;
   font-size: 16px;
   border-radius: 12px;
-  border: none;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  border: 1px solid var(--accent);
   font-weight: 800;
   cursor: pointer;
 }
@@ -164,7 +184,7 @@ html, body {
   padding: 14px;
   border-radius: 12px;
   background: var(--panel);
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent-soft);
   white-space: pre-wrap;
   font-size: 15px;
 }
@@ -201,6 +221,7 @@ html, body {
   object-fit: cover;
   background: var(--panel);
   border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   display: grid;
   place-items: center;
   font-weight: 800;
@@ -212,6 +233,7 @@ html, body {
   margin-inline-start: 8px;
   padding: 4px 12px;
   border-radius: 999px;
+  background: var(--accent-soft);
   border: 1px solid var(--accent);
   font-size: 13px;
   font-weight: 700;
@@ -232,12 +254,6 @@ html, body {
   background: var(--panel);
   color: var(--text);
   cursor: pointer;
-}
-
-.react-btn.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: var(--accent);
 }
 
 .account-grid {
@@ -272,6 +288,7 @@ html, body {
   border-radius: 22px;
   object-fit: cover;
   border: 3px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   background: var(--panel);
   display: grid;
   place-items: center;
@@ -319,7 +336,7 @@ html, body {
   width: 320px;
   min-width: 320px;
   background: var(--panel);
-  border-inline-start: 2px solid var(--border);
+  border-inline-start: 2px solid var(--accent-soft);
   padding: 20px 14px;
   display: flex;
   flex-direction: column;
@@ -349,6 +366,7 @@ html, body {
   object-fit: cover;
   background: var(--card);
   border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   display: grid;
   place-items: center;
   font-weight: 900;
@@ -374,7 +392,7 @@ html, body {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent-soft);
   background: var(--card);
   color: var(--text);
   font-size: 24px;
@@ -415,12 +433,10 @@ html, body {
 .nav-btn:hover,
 .footer-btn:hover {
   background: var(--card);
-  border-color: var(--border);
+  border-color: var(--accent-soft);
 }
 
 .nav-btn.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
   font-weight: 800;
 }
 
