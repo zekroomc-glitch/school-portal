@@ -21,7 +21,6 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// اللغات الـ 6 مع الاتجاه (RTL / LTR)
 const LANGUAGES = {
   ar: {
     dir: "rtl", label: "العربية",
@@ -37,10 +36,9 @@ const LANGUAGES = {
     noStaff: "لا يوجد مشرفون برتبة OWNER أو ALPH حالياً.",
     accountTitle: "إعدادات الحساب والمظهر",
     nameLabel: "الاسم", photoLabel: "الصورة الشخصية (رفع من الجهاز أو رابط)",
-    langLabel: "اللغة والاتجاه", colorLabel: "لون المنصة (كل الألوان)",
+    langLabel: "اللغة والاتجاه", colorLabel: "اللون الثانوي (كل الألوان)",
     saveAccount: "حفظ التغييرات", savedMsg: "تم حفظ التغييرات بنجاح!",
-    rulesTitle: "قوانين المنصة (100 بند)",
-    emailLabel: "البريد الإلكتروني", roleLabel: "الرتبة"
+    rulesTitle: "قوانين المنصة (100 بند)"
   },
   fr: {
     dir: "ltr", label: "Français",
@@ -56,10 +54,9 @@ const LANGUAGES = {
     noStaff: "Aucun modérateur OWNER ou ALPH.",
     accountTitle: "Paramètres du compte et de l'apparence",
     nameLabel: "Nom", photoLabel: "Photo de profil (fichier ou URL)",
-    langLabel: "Langue et direction", colorLabel: "Couleur d'accentuation",
+    langLabel: "Langue et direction", colorLabel: "Couleur secondaire",
     saveAccount: "Enregistrer", savedMsg: "Modifications enregistrées !",
-    rulesTitle: "Règles de la plateforme (100 articles)",
-    emailLabel: "E-mail", roleLabel: "Rôle"
+    rulesTitle: "Règles de la plateforme (100 articles)"
   },
   en: {
     dir: "ltr", label: "English",
@@ -75,10 +72,9 @@ const LANGUAGES = {
     noStaff: "No OWNER or ALPH staff found.",
     accountTitle: "Account & Appearance Settings",
     nameLabel: "Name", photoLabel: "Profile Picture (upload or URL)",
-    langLabel: "Language & Direction", colorLabel: "Accent Color",
+    langLabel: "Language & Direction", colorLabel: "Secondary Color",
     saveAccount: "Save Changes", savedMsg: "Changes saved!",
-    rulesTitle: "Platform Rules (100 items)",
-    emailLabel: "Email", roleLabel: "Role"
+    rulesTitle: "Platform Rules (100 items)"
   },
   ko: {
     dir: "ltr", label: "한국어",
@@ -94,10 +90,9 @@ const LANGUAGES = {
     noStaff: "OWNER 또는 ALPH 운영진이 없습니다.",
     accountTitle: "계정 및 외관 설정",
     nameLabel: "이름", photoLabel: "프로필 사진 (파일 또는 URL)",
-    langLabel: "언어 및 방향", colorLabel: "강조 색상",
+    langLabel: "언어 및 방향", colorLabel: "보조 색상",
     saveAccount: "변경 사항 저장", savedMsg: "저장되었습니다!",
-    rulesTitle: "플랫폼 규칙 (100개 항목)",
-    emailLabel: "이메일", roleLabel: "등급"
+    rulesTitle: "플랫폼 규칙 (100개 항목)"
   },
   zh: {
     dir: "ltr", label: "中文",
@@ -113,10 +108,9 @@ const LANGUAGES = {
     noStaff: "暂无 OWNER 或 ALPH 管理员。",
     accountTitle: "账号与外观设置",
     nameLabel: "名称", photoLabel: "头像（上传或链接）",
-    langLabel: "语言与方向", colorLabel: "主题强调色",
+    langLabel: "语言与方向", colorLabel: "次要颜色",
     saveAccount: "保存更改", savedMsg: "已保存！",
-    rulesTitle: "平台规则（100条）",
-    emailLabel: "邮箱", roleLabel: "等级"
+    rulesTitle: "平台规则（100条）"
   },
   ja: {
     dir: "ltr", label: "日本語",
@@ -132,11 +126,19 @@ const LANGUAGES = {
     noStaff: "OWNER または ALPH の運営がいません。",
     accountTitle: "アカウント・外観設定",
     nameLabel: "名前", photoLabel: "プロフィール画像（ファイルまたはURL）",
-    langLabel: "言語と向き", colorLabel: "アクセントカラー",
+    langLabel: "言語と向き", colorLabel: "サブカラー",
     saveAccount: "変更を保存", savedMsg: "保存しました！",
-    rulesTitle: "プラットフォームルール（100項目）",
-    emailLabel: "メール", roleLabel: "ランク"
+    rulesTitle: "プラットフォームルール（100項目）"
   }
+};
+
+const RULE_TEMPLATES = {
+  ar: (n) => `بند ${n}: الالتزام بالنظام واحترام الإدارة والأساتذة والأعضاء.`,
+  fr: (n) => `Article ${n} : Respecter le règlement, l'administration, les enseignants et les membres.`,
+  en: (n) => `Rule ${n}: Follow the rules and respect administration, teachers, and members.`,
+  ko: (n) => `규칙 ${n}: 규정을 준수하고 운영진, 교사, 회원을 존중하세요.`,
+  zh: (n) => `第 ${n} 条：遵守规则，尊重管理团队、老师和成员。`,
+  ja: (n) => `ルール ${n}：規定を守り、運営・教員・メンバーを尊重してください。`
 };
 
 const COLOR_SWATCHES = [
@@ -147,6 +149,26 @@ const COLOR_SWATCHES = [
 let currentLang = localStorage.getItem("portal_lang") || "ar";
 let currentAccent = localStorage.getItem("portal_accent") || "#3b82f6";
 let draftAvatarData = "";
+
+function hexToRgb(hex) {
+  const clean = String(hex || "#3b82f6").replace("#", "").trim();
+  if (clean.length !== 6) return { r: 59, g: 130, b: 246 };
+  const num = parseInt(clean, 16);
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function applyAccent(color) {
+  currentAccent = color || "#3b82f6";
+  const { r, g, b } = hexToRgb(currentAccent);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  const contrast = luminance > 0.65 ? "#0b0d12" : "#ffffff";
+
+  const style = document.documentElement.style;
+  style.setProperty("--accent", currentAccent);
+  style.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.22)`);
+  style.setProperty("--accent-contrast", contrast);
+  localStorage.setItem("portal_accent", currentAccent);
+}
 
 function applyLanguage(lang) {
   currentLang = LANGUAGES[lang] ? lang : "ar";
@@ -164,12 +186,6 @@ function applyLanguage(lang) {
   const bodyInput = document.getElementById("post-body");
   if (titleInput) titleInput.placeholder = cfg.postTitlePh;
   if (bodyInput) bodyInput.placeholder = cfg.postBodyPh;
-}
-
-function applyAccent(color) {
-  currentAccent = color || "#3b82f6";
-  document.documentElement.style.setProperty("--accent", currentAccent);
-  localStorage.setItem("portal_accent", currentAccent);
 }
 
 applyLanguage(currentLang);
@@ -210,7 +226,10 @@ const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (m) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[m]));
 
-const RULES_LINES = Array.from({ length: 100 }, (_, i) => `Rule / بند ${i + 1}: الالتزام بالنظام واحترام الإدارة والأعضاء.`);
+const getRulesLines = (lang) => {
+  const fn = RULE_TEMPLATES[lang] || RULE_TEMPLATES.ar;
+  return Array.from({ length: 100 }, (_, i) => fn(i + 1));
+};
 
 let currentUser = null;
 let currentTab = "news";
@@ -264,6 +283,7 @@ onAuthStateChanged(auth, async (user) => {
       uid: user.uid, email: user.email.toLowerCase(),
       name: user.displayName || user.email.split("@")[0],
       photoURL: user.photoURL || "",
+      accent: currentAccent,
       role: isOwner ? "owner" : "member", banned: false
     });
   }
@@ -271,6 +291,7 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = d.data();
     if (!currentUser) return;
     if (currentUser.banned) { signOut(auth); return; }
+    if (currentUser.accent) applyAccent(currentUser.accent);
     document.getElementById("landing-view").style.display = "none";
     document.getElementById("app-view").style.display = "flex";
     document.getElementById("user-name").textContent = currentUser.name;
@@ -447,14 +468,19 @@ function render() {
     document.getElementById("acc-save").onclick = async () => {
       const newName = document.getElementById("acc-name").value.trim() || currentUser.name;
       const newPhoto = document.getElementById("acc-url").value.trim();
-      await updateDoc(doc(db, "users", currentUser.uid), { name: newName, photoURL: newPhoto });
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        name: newName,
+        photoURL: newPhoto,
+        accent: currentAccent
+      });
       document.getElementById("acc-status").textContent = cfg.savedMsg;
     };
     return;
   }
 
   if (currentTab === "rules") {
-    feed.innerHTML = `<div class="card rules-box"><h3>${cfg.rulesTitle}</h3><ol class="rules-list">${RULES_LINES.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ol></div>`;
+    const lines = getRulesLines(currentLang);
+    feed.innerHTML = `<div class="card rules-box"><h3>${cfg.rulesTitle}</h3><ol class="rules-list">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ol></div>`;
     return;
   }
 
