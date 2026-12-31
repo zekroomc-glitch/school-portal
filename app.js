@@ -54,15 +54,46 @@ window.addEventListener("resize", resizeSnow);
   requestAnimationFrame(drawSnow);
 })();
 
+const STAFF_RANKS = new Set(["owner", "alph", "alpha"]);
+function isStaffRank(role) {
+  return STAFF_RANKS.has(String(role || "").trim().toLowerCase());
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
 let currentUser = null;
 let currentTab = "news";
 let postsCache = [];
 let usersCache = [];
 
-document.getElementById("theme-toggle").onclick = () => {
-  const root = document.documentElement;
-  root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
-};
+// طي الشريط الجانبي (رموز فقط) وحفظ الحالة
+const sidebarEl = document.querySelector(".sidebar") || document.getElementById("sidebar");
+const sidebarToggleBtn = document.getElementById("sidebar-toggle") || document.getElementById("toggleSidebarBtn");
+function applySidebarCollapsed(collapsed) {
+  if (!sidebarEl) return;
+  sidebarEl.classList.toggle("collapsed", collapsed);
+  localStorage.setItem("sidebar_collapsed", String(collapsed));
+}
+if (sidebarEl) {
+  applySidebarCollapsed(localStorage.getItem("sidebar_collapsed") === "true");
+}
+if (sidebarToggleBtn) {
+  sidebarToggleBtn.onclick = () => {
+    applySidebarCollapsed(!(sidebarEl?.classList.contains("collapsed")));
+  };
+}
+
+const themeToggle = document.getElementById("theme-toggle");
+if (themeToggle) {
+  themeToggle.onclick = () => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  };
+}
 
 document.getElementById("login-google-btn").onclick = async () => {
   const errBox = document.getElementById("auth-error");
@@ -106,10 +137,22 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById("app-view").style.display = "flex";
     document.getElementById("user-name").textContent = currentUser.name;
     document.getElementById("user-avatar").textContent = currentUser.name[0]?.toUpperCase() || "U";
-    document.getElementById("user-role").textContent = currentUser.role.toUpperCase();
-    const canPost = ["owner", "alpha", "vip"].includes(currentUser.role);
+    document.getElementById("user-role").textContent = String(currentUser.role || "member").toUpperCase();
+
+    const canPost = ["owner", "alph", "alpha", "vip"].includes(String(currentUser.role || "").toLowerCase());
     document.getElementById("post-box").style.display = canPost ? "flex" : "none";
-    document.getElementById("console-tab").style.display = currentUser.role === "owner" ? "block" : "none";
+
+    // زر المشرفين ظاهر للجميع
+    const consoleTab = document.getElementById("console-tab");
+    if (consoleTab) consoleTab.style.display = "block";
+
+    // صندوق الأوامر الإدارية لرتبتي owner و alph فقط
+    const consoleBox = document.getElementById("console-box");
+    if (consoleBox) {
+      const canManage = isStaffRank(currentUser.role);
+      consoleBox.style.display = (currentTab === "console" && canManage) ? "block" : "none";
+    }
+    render();
   });
 });
 
@@ -118,7 +161,10 @@ document.querySelectorAll(".nav-btn").forEach((b) => {
     document.querySelectorAll(".nav-btn").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
     currentTab = b.dataset.tab;
-    document.getElementById("console-box").style.display = currentTab === "console" ? "block" : "none";
+    const consoleBox = document.getElementById("console-box");
+    if (consoleBox) {
+      consoleBox.style.display = (currentTab === "console" && isStaffRank(currentUser?.role)) ? "block" : "none";
+    }
     render();
   };
 });
@@ -130,7 +176,7 @@ onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (s) => 
 
 onSnapshot(collection(db, "users"), (s) => {
   usersCache = s.docs.map((d) => d.data());
-  if (currentTab === "members") render();
+  if (currentTab === "members" || currentTab === "console") render();
 });
 
 document.getElementById("publish-post-btn").onclick = async () => {
@@ -166,11 +212,15 @@ window.reactPost = async (id, type) => {
 
 document.getElementById("cmd-run").onclick = async () => {
   const out = document.getElementById("cmd-output");
+  if (!isStaffRank(currentUser?.role)) {
+    out.textContent = "هذا القسم مخصص للمشرفين (owner / alph) فقط.";
+    return;
+  }
   const parts = document.getElementById("cmd-input").value.trim().split(/\s+/);
   if (parts[0] === "/help") {
-    out.textContent = "/list\n/rank set <email> <owner|alpha|vip|member>\n/ban <email>\n/unban <email>";
+    out.textContent = "/list\n/rank set <email> <owner|alph|vip|member>\n/ban <email>\n/unban <email>";
   } else if (parts[0] === "/list") {
-    out.textContent = usersCache.map((u) => `${u.email} | ${u.role.toUpperCase()} | banned:${u.banned}`).join("\n");
+    out.textContent = usersCache.map((u) => `${u.email} | ${String(u.role).toUpperCase()} | banned:${u.banned}`).join("\n");
   } else if (parts[0] === "/rank" && parts[1] === "set") {
     const target = usersCache.find((u) => u.email === parts[2]?.toLowerCase());
     if (!target) return (out.textContent = "User not found.");
@@ -188,21 +238,32 @@ document.getElementById("cmd-run").onclick = async () => {
 
 function render() {
   const feed = document.getElementById("feed");
-  if (currentTab === "console") { feed.innerHTML = ""; return; }
+  if (currentTab === "console") {
+    const staff = usersCache.filter((u) => isStaffRank(u.role));
+    feed.innerHTML = staff.length
+      ? staff.map((u) => `
+          <div class="card post">
+            <strong>${escapeHtml(u.name || u.email)}</strong>
+            <span class="role-badge">(${String(u.role).toUpperCase()})</span>
+          </div>
+        `).join("")
+      : `<div class="card post"><p>لا يوجد مشرفون برتبة OWNER أو ALPH حالياً.</p></div>`;
+    return;
+  }
   if (currentTab === "rules") {
     feed.innerHTML = `<div class="card post"><h3>قوانين المنصة</h3><p>1. احترام الإدارة والأساتذة والتلاميذ.\n2. يمنع انتحال أي رتبة إدارية.\n3. المنصة مخصصة للأخبار والفروض بدون تعليقات جانبية.</p></div>`;
     return;
   }
   if (currentTab === "members") {
-    feed.innerHTML = usersCache.map((u) => `<div class="card post"><strong>${u.name}</strong> <span class="role-badge">(${u.role.toUpperCase()})</span></div>`).join("");
+    feed.innerHTML = usersCache.map((u) => `<div class="card post"><strong>${escapeHtml(u.name)}</strong> <span class="role-badge">(${String(u.role || "member").toUpperCase()})</span></div>`).join("");
     return;
   }
   const filtered = postsCache.filter((p) => p.category === currentTab);
   feed.innerHTML = filtered.length ? filtered.map((p) => `
     <div class="card post">
-      <div class="post-meta"><span>${p.authorName}</span><span>${p.authorRole.toUpperCase()}</span></div>
-      <h3>${p.title}</h3>
-      <p>${p.body}</p>
+      <div class="post-meta"><span>${escapeHtml(p.authorName)}</span><span>${String(p.authorRole || "").toUpperCase()}</span></div>
+      <h3>${escapeHtml(p.title)}</h3>
+      <p>${escapeHtml(p.body)}</p>
       <div class="reactions">
         <button class="react-btn ${p.likes?.includes(currentUser?.uid) ? "active" : ""}" onclick="reactPost('${p.id}','like')">👍 ${p.likes?.length || 0}</button>
         <button class="react-btn ${p.dislikes?.includes(currentUser?.uid) ? "active" : ""}" onclick="reactPost('${p.id}','dislike')">👎 ${p.dislikes?.length || 0}</button>
