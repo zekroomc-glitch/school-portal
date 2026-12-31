@@ -12,9 +12,9 @@
   <section id="landing-view" class="landing-view">
     <div class="landing-card">
       <div class="badge">PORTAL // 2026</div>
-      <h1>متوسطتنا الرقمية</h1>
-      <p>المنصة الرسمية للأخبار، الفروض والاختبارات، الأعضاء، والقوانين.</p>
-      <button id="login-google-btn" class="google-btn" type="button">الدخول عبر Google</button>
+      <h1 data-i18n="portalTitle">متوسطتنا الرقمية</h1>
+      <p data-i18n="portalSubtitle">المنصة الرسمية للأخبار، الفروض والاختبارات، الأعضاء، والقوانين.</p>
+      <button id="login-google-btn" class="google-btn" type="button" data-i18n="loginGoogle">الدخول عبر Google</button>
       <div id="auth-error" class="auth-error"></div>
     </div>
   </section>
@@ -26,18 +26,18 @@
         <textarea id="post-body" rows="3" placeholder="اكتب محتوى المنشور..."></textarea>
         <div class="post-actions">
           <select id="post-category">
-            <option value="news">الأخبار</option>
-            <option value="assignments">الفروض والاختبارات</option>
+            <option value="news" data-i18n="navNews">الأخبار</option>
+            <option value="assignments" data-i18n="navAssignments">الفروض والاختبارات</option>
           </select>
-          <button id="publish-post-btn" type="button">نشر</button>
+          <button id="publish-post-btn" type="button" data-i18n="publish">نشر</button>
         </div>
       </div>
 
       <div id="console-box" class="card console-box" style="display: none;">
-        <h3>لوحة أوامر المشرفين (OWNER / ALPH)</h3>
+        <h3 data-i18n="consoleTitle">لوحة أوامر المشرفين (OWNER / ALPH)</h3>
         <div class="cmd-row">
           <input id="cmd-input" type="text" placeholder="/help أو /list أو /rank set email owner" />
-          <button id="cmd-run" type="button">تنفيذ</button>
+          <button id="cmd-run" type="button" data-i18n="runCmd">تنفيذ</button>
         </div>
         <pre id="cmd-output" class="cmd-output"></pre>
       </div>
@@ -58,40 +58,40 @@
       </div>
 
       <nav class="nav-list">
-        <button class="nav-btn active" data-tab="news" title="الأخبار">
+        <button class="nav-btn active" data-tab="news">
           <span class="icon">📰</span>
-          <span class="label">الأخبار</span>
+          <span class="label" data-i18n="navNews">الأخبار</span>
         </button>
-        <button class="nav-btn" data-tab="assignments" title="الفروض والاختبارات">
+        <button class="nav-btn" data-tab="assignments">
           <span class="icon">📝</span>
-          <span class="label">الفروض والاختبارات</span>
+          <span class="label" data-i18n="navAssignments">الفروض والاختبارات</span>
         </button>
-        <button class="nav-btn" data-tab="members" title="الأعضاء">
+        <button class="nav-btn" data-tab="members">
           <span class="icon">👥</span>
-          <span class="label">الأعضاء</span>
+          <span class="label" data-i18n="navMembers">الأعضاء</span>
         </button>
-        <button class="nav-btn" data-tab="rules" title="القوانين">
+        <button class="nav-btn" data-tab="rules">
           <span class="icon">📜</span>
-          <span class="label">القوانين</span>
+          <span class="label" data-i18n="navRules">القوانين</span>
         </button>
-        <button class="nav-btn" data-tab="account" title="الحساب">
+        <button class="nav-btn" data-tab="account">
           <span class="icon">👤</span>
-          <span class="label">الحساب</span>
+          <span class="label" data-i18n="navAccount">الحساب</span>
         </button>
-        <button id="console-tab" class="nav-btn" data-tab="console" title="المشرفين">
+        <button id="console-tab" class="nav-btn" data-tab="console">
           <span class="icon">🛡️</span>
-          <span class="label">المشرفين</span>
+          <span class="label" data-i18n="navStaff">المشرفين</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <button id="theme-toggle" class="footer-btn" type="button" title="تبديل المظهر">
+        <button id="theme-toggle" class="footer-btn" type="button">
           <span class="icon">🌓</span>
-          <span class="label">تبديل المظهر</span>
+          <span class="label" data-i18n="toggleTheme">تبديل المظهر</span>
         </button>
-        <button id="logout-btn" class="footer-btn danger" type="button" title="خروج">
+        <button id="logout-btn" class="footer-btn danger" type="button">
           <span class="icon">⎋</span>
-          <span class="label">خروج</span>
+          <span class="label" data-i18n="logout">خروج</span>
         </button>
       </div>
     </aside>
