@@ -6,7 +6,7 @@
   --text: #f9fafb;
   --muted: #b8c0cc;
   --accent: #3b82f6;
-  --accent-soft: rgba(59, 130, 246, 0.2);
+  --accent-soft: rgba(59, 130, 246, 0.22);
   --accent-contrast: #ffffff;
   --danger: #ef4444;
 }
@@ -19,7 +19,7 @@
   --text: #0f172a;
   --muted: #475569;
   --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.16);
+  --accent-soft: rgba(37, 99, 235, 0.18);
   --accent-contrast: #ffffff;
   --danger: #dc2626;
 }
@@ -84,7 +84,7 @@ html, body {
 .cmd-row button,
 .nav-btn.active,
 .react-btn.active {
-  background: var(--accent) !important;
+  background-color: var(--accent) !important;
   color: var(--accent-contrast) !important;
   border-color: var(--accent) !important;
 }
@@ -130,11 +130,7 @@ html, body {
   width: 100%;
 }
 
-.post-box {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+.post-box { display: flex; flex-direction: column; gap: 12px; }
 
 .post-box input,
 .post-box textarea,
@@ -161,12 +157,7 @@ html, body {
 }
 
 .post-actions,
-.cmd-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
+.cmd-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 
 .post-actions button,
 .cmd-row button,
@@ -189,13 +180,7 @@ html, body {
   font-size: 15px;
 }
 
-.feed {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  flex: 1;
-}
-
+.feed { display: flex; flex-direction: column; gap: 16px; flex: 1; }
 .post h3 { font-size: 22px; margin: 6px 0; }
 .post p { font-size: 17px; line-height: 1.75; margin: 6px 0; }
 
@@ -207,12 +192,7 @@ html, body {
   margin-bottom: 6px;
 }
 
-.member-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 18px;
-}
+.member-row { display: flex; align-items: center; gap: 14px; font-size: 18px; }
 
 .member-avatar {
   width: 48px;
@@ -235,16 +215,12 @@ html, body {
   border-radius: 999px;
   background: var(--accent-soft);
   border: 1px solid var(--accent);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent);
 }
 
-.reactions {
-  display: flex;
-  gap: 10px;
-  margin-top: 14px;
-}
+.reactions { display: flex; gap: 10px; margin-top: 14px; }
 
 .react-btn {
   padding: 9px 16px;
@@ -263,24 +239,10 @@ html, body {
   margin-top: 14px;
 }
 
-.account-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
-}
+.account-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.account-field label { font-size: 16px; font-weight: 700; }
 
-.account-field label {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.avatar-preview-wrap {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 14px;
-}
+.avatar-preview-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
 
 .avatar-preview {
   width: 84px;
@@ -296,12 +258,7 @@ html, body {
   font-weight: 900;
 }
 
-.color-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+.color-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 .color-picker {
   width: 64px;
@@ -320,17 +277,8 @@ html, body {
   cursor: pointer;
 }
 
-.rules-box {
-  max-height: 76vh;
-  overflow-y: auto;
-  line-height: 2;
-  font-size: 17px;
-}
-
-.rules-list {
-  margin: 0;
-  padding-inline-start: 24px;
-}
+.rules-box { max-height: 76vh; overflow-y: auto; line-height: 2; font-size: 17px; }
+.rules-list { margin: 0; padding-inline-start: 24px; }
 
 .sidebar {
   width: 320px;
@@ -345,19 +293,8 @@ html, body {
   transition: width 0.22s ease, min-width 0.22s ease;
 }
 
-.sidebar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.user-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.user-box { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
 .avatar {
   width: 54px;
@@ -374,19 +311,8 @@ html, body {
   flex-shrink: 0;
 }
 
-.user-name {
-  font-weight: 800;
-  font-size: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.user-role {
-  font-size: 13px;
-  color: var(--accent);
-  font-weight: 700;
-}
+.user-name { font-weight: 800; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 13px; color: var(--accent); font-weight: 700; }
 
 .collapse-btn {
   width: 44px;
@@ -400,15 +326,9 @@ html, body {
   flex-shrink: 0;
 }
 
-.nav-list,
-.sidebar-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.nav-list, .sidebar-footer { display: flex; flex-direction: column; gap: 10px; }
 
-.nav-btn,
-.footer-btn {
+.nav-btn, .footer-btn {
   width: 100%;
   display: flex;
   align-items: center;
@@ -423,52 +343,14 @@ html, body {
   cursor: pointer;
 }
 
-.nav-btn .icon,
-.footer-btn .icon {
-  font-size: 24px;
-  line-height: 1;
-  flex-shrink: 0;
-}
+.nav-btn .icon, .footer-btn .icon { font-size: 24px; line-height: 1; flex-shrink: 0; }
+.nav-btn:hover, .footer-btn:hover { background: var(--card); border-color: var(--accent-soft); }
+.nav-btn.active { font-weight: 800; }
+.footer-btn.danger { color: var(--danger); }
 
-.nav-btn:hover,
-.footer-btn:hover {
-  background: var(--card);
-  border-color: var(--accent-soft);
-}
-
-.nav-btn.active {
-  font-weight: 800;
-}
-
-.footer-btn.danger {
-  color: var(--danger);
-}
-
-.sidebar.collapsed {
-  width: 96px;
-  min-width: 96px;
-}
-
-.sidebar.collapsed .user-meta,
-.sidebar.collapsed .label {
-  display: none;
-}
-
-.sidebar.collapsed .sidebar-top {
-  flex-direction: column;
-}
-
-.sidebar.collapsed .nav-btn,
-.sidebar.collapsed .footer-btn {
-  justify-content: center;
-  padding: 16px 0;
-}
-
-.sidebar.collapsed .nav-btn .icon,
-.sidebar.collapsed .footer-btn .icon {
-  font-size: 28px;
-}
-
-.sidebar.collapsed .collapse-btn {
-  transform: rotate(180deg);
-}
+.sidebar.collapsed { width: 96px; min-width: 96px; }
+.sidebar.collapsed .user-meta, .sidebar.collapsed .label { display: none; }
+.sidebar.collapsed .sidebar-top { flex-direction: column; }
+.sidebar.collapsed .nav-btn, .sidebar.collapsed .footer-btn { justify-content: center; padding: 16px 0; }
+.sidebar.collapsed .nav-btn .icon, .sidebar.collapsed .footer-btn .icon { font-size: 28px; }
+.sidebar.collapsed .collapse-btn { transform: rotate(180deg); }
