@@ -5,7 +5,8 @@ import {
   query, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-const OWNER_EMAIL = "YOUR_GMAIL@gmail.com"; // <-- ضع إيميلك هنا
+// ضع إيميلك هنا ليأخذ رتبة owner تلقائياً عند أول دخول
+const OWNER_EMAIL = "YOUR_GMAIL@gmail.com";
 
 const firebaseConfig = {
   apiKey: "AIzaSyARQeeDm2GtvttPsZnEdWWY5A8MFwiWzRU",
@@ -21,7 +22,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// تأثير الثلج المتساقط
+// تأثير الثلج
 const canvas = document.getElementById("snow-canvas");
 const ctx = canvas.getContext("2d");
 let flakes = [];
@@ -55,60 +56,146 @@ window.addEventListener("resize", resizeSnow);
 })();
 
 const STAFF_RANKS = new Set(["owner", "alph", "alpha"]);
-function isStaffRank(role) {
-  return STAFF_RANKS.has(String(role || "").trim().toLowerCase());
-}
+const isStaffRank = (role) => STAFF_RANKS.has(String(role || "").trim().toLowerCase());
+const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (m) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[m]));
 
-function escapeHtml(str) {
-  return String(str || "").replace(/[&<>"']/g, (m) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[m]));
-}
+const RULES_LINES = [
+  "1. احترام جميع أعضاء المنصة والأساتذة والإدارة.",
+  "2. يمنع انتحال أي رتبة إدارية أو استخدام أسماء مضللة.",
+  "3. الالتزام باللغة اللائقة في العناوين والمنشورات.",
+  "4. يمنع نشر الروابط الخارجية المشبوهة أو الملفات الضارة.",
+  "5. المنصة مخصصة للأخبار الرسمية والفروض والاختبارات.",
+  "6. يمنع تكرار المنشور نفسه أكثر من مرتين في اليوم.",
+  "7. التحقق من صحة مواعيد الفروض قبل نشرها.",
+  "8. احترام خصوصية التلاميذ وعدم نشر صورهم دون إذن.",
+  "9. عدم مشاركة بيانات الحسابات أو كلمات المرور.",
+  "10. الالتزام بقسم الأخبار للأحداث العامة فقط.",
+  "11. الالتزام بقسم الفروض والاختبارات للواجبات الدراسية.",
+  "12. يمنع استغلال التفاعلات (إعجاب/عدم إعجاب) للتنمر.",
+  "13. رتبة OWNER تملك الصلاحية الكاملة لإدارة المنصة.",
+  "14. رتبة ALPH تساعد في الإشراف والتنظيم والمتابعة.",
+  "15. رتبة VIP تمنح أولوية عرض ومزايا محددة دون صلاحيات حظر.",
+  "16. رتبة MEMBER هي الرتبة الافتراضية لجميع الأعضاء.",
+  "17. يمنع طلب ترقية الرتب بشكل متكرر أو مزعج.",
+  "18. القرارات الإدارية الموثقة ملزمة للجميع.",
+  "19. يحق للإدارة مراجعة أي منشور مخالف وحذفه.",
+  "20. يمنع التحريض أو إثارة النزاعات بين الأقسام.",
+  "21. احترام حقوق الملكية الفكرية عند نقل الملخصات.",
+  "22. ذكر المصدر عند نقل أي خبر أو معلومة خارجية.",
+  "23. يمنع استخدام الحسابات الوهمية للالتفاف على القوانين.",
+  "24. الإبلاغ عن الأخطاء التقنية يتم بهدوء ووضوح.",
+  "25. عدم التلاعب بأوامر الكونسول أو محاولة اختراقها.",
+  "26. الحفاظ على وضوح العناوين وتجنب الرموز العشوائية.",
+  "27. الالتزام بالمواعيد المعلنة للامتحانات الاستدراكية.",
+  "28. يمنع نشر الإعلانات التجارية غير المعتمدة.",
+  "29. عدم إرسال رسائل مسيئة عبر أي حقل نصي.",
+  "30. التعاون بين التلاميذ لتبادل الفائدة العلمية.",
+  "31. مراجعة قسم الحساب للتأكد من صحة بياناتك.",
+  "32. عدم تسجيل الدخول من أجهزة عامة دون تسجيل الخروج.",
+  "33. أي مخالفة متكررة قد تؤدي إلى حظر مؤقت.",
+  "34. المخالفات الجسيمة قد تؤدي إلى حظر دائم.",
+  "35. يحق للمشرف طلب توضيح قبل تطبيق العقوبة.",
+  "36. عدم نشر شائعات حول نتائج الاختبارات.",
+  "37. الالتزام بتنسيق المنشورات لسهولة القراءة.",
+  "38. يمنع استخدام أسماء تحتوي على إيحاءات سياسية.",
+  "39. يمنع استخدام أسماء تحتوي على إيحاءات دينية خلافية.",
+  "40. احترام اختلاف المستويات الدراسية بين التلاميذ.",
+  "41. عدم تجاهل تنبيهات المشرفين.",
+  "42. الالتزام بالهدوء أثناء فترات المراجعة.",
+  "43. التحقق من القسم الصحيح قبل الضغط على نشر.",
+  "44. عدم إرفاق نصوص فارغة أو بلا معنى.",
+  "45. حفظ نسخة احتياطية من فروضك خارج المنصة.",
+  "46. عدم الاعتماد على المنصة كأرشيف قانوني وحيد.",
+  "47. احترام وقت المشرفين أثناء ساعات الراحة.",
+  "48. يمنع انتحال صفة أستاذ أو مدير.",
+  "49. الالتزام بآداب الحوار في كل الأوقات.",
+  "50. عدم نشر معلومات شخصية لأي عضو.",
+  "51. عدم محاولة إسقاط أو تعطيل خدمات المنصة.",
+  "52. الإبلاغ الفوري عن أي حساب مخترق.",
+  "53. عدم استخدام ثغرات المتصفح لتغيير الرتب.",
+  "54. الالتزام بالحدود المسموحة في الأوامر الإدارية.",
+  "55. توثيق سبب الحظر أو تعديل الرتبة إن أمكن.",
+  "56. عدم إساءة استخدام صلاحيات النشر.",
+  "57. مراجعة القوانين دورياً بعد كل تحديث.",
+  "58. قبول التعديلات التطويرية على الواجهة والنظام.",
+  "59. عدم نشر محتوى خارج عن السياق المدرسي.",
+  "60. الحفاظ على طابع المنصة الرسمي والمنظم.",
+  "61. عدم التشهير بأي طالب أو أستاذ.",
+  "62. الالتزام بترتيب الأولويات: الدراسة أولاً.",
+  "63. عدم نسخ منشورات الآخرين ونسبها لنفسك.",
+  "64. التأكد من دقة الأرقام والتواريخ في الإعلانات.",
+  "65. عدم استخدام رموز تعبيرية مفرطة تشتت القراءة.",
+  "66. احترام قرارات إغلاق أو أرشفة المواضيع.",
+  "67. عدم الضغط العشوائي على أزرار الإدارة.",
+  "68. التواصل مع الإدارة عبر القنوات المعتمدة فقط.",
+  "69. عدم نشر محتوى يسيء للنظام التعليمي.",
+  "70. الالتزام بالشفافية في الإعلانات المدرسية.",
+  "71. عدم استغلال الثغرات الإملائية للسخرية.",
+  "72. مساعدة الجدد على فهم أقسام المنصة.",
+  "73. عدم ترك الحساب مفتوحاً أمام الغير.",
+  "74. الالتزام بالحد الأدنى من الوضوح في العناوين.",
+  "75. عدم نشر ملفات غير متعلقة بالمواد الدراسية.",
+  "76. احترام التنوع الثقافي واللغوي.",
+  "77. عدم محاولة تجاوز الحظر بحساب بديل.",
+  "78. مراجعة قائمة الأعضاء بروح إيجابية.",
+  "79. قائمة المشرفين تعرض أصحاب رتب OWNER و ALPH فقط.",
+  "80. عدم إزعاج الإدارة بطلبات غير منطقية.",
+  "81. الالتزام بالمعايير الأخلاقية الرقمية.",
+  "82. عدم نشر محتوى عنيف أو صادم.",
+  "83. احترام خصوصية الرسائل والتنبيهات.",
+  "84. عدم استخدام عبارات استفزازية.",
+  "85. الالتزام بتحديث المتصفح لضمان الأمان.",
+  "86. عدم مشاركة روابط الدعوة في مجموعات عشوائية.",
+  "87. التأكد من تسجيل الخروج بعد الانتهاء.",
+  "88. الالتزام بتعليمات المراقبة وقت الاختبارات.",
+  "89. عدم نشر تسريبات غير مؤكدة.",
+  "90. تقدير مجهود المتطوعين والمنظمين.",
+  "91. عدم تحويل المنصة إلى دردشة جانبية.",
+  "92. الالتزام بالوضوح عند طلب تعديل منشور.",
+  "93. عدم استخدام أسماء متشابهة للإرباك.",
+  "94. احترام صلاحيات كل رتبة دون جدال عقيم.",
+  "95. الإبلاغ عن أي خلل في عرض الرتب.",
+  "96. الحفاظ على نظافة المحتوى وأناقته.",
+  "97. الالتزام بالمسؤولية الفردية لكل حساب.",
+  "98. عدم نشر مواد محمية بحقوق نشر دون إذن.",
+  "99. التعاون لإبقاء المنصة آمنة وموثوقة.",
+  "100. استمرارك في استخدام المنصة يعني موافقتك على هذه القوانين."
+];
 
 let currentUser = null;
 let currentTab = "news";
 let postsCache = [];
 let usersCache = [];
 
-// طي الشريط الجانبي (رموز فقط) وحفظ الحالة
-const sidebarEl = document.querySelector(".sidebar") || document.getElementById("sidebar");
-const sidebarToggleBtn = document.getElementById("sidebar-toggle") || document.getElementById("toggleSidebarBtn");
-function applySidebarCollapsed(collapsed) {
-  if (!sidebarEl) return;
-  sidebarEl.classList.toggle("collapsed", collapsed);
+// طي الشريط الجانبي وحفظ الحالة
+const sidebarEl = document.getElementById("sidebar");
+const toggleBtn = document.getElementById("sidebar-toggle");
+function setCollapsed(collapsed) {
+  sidebarEl?.classList.toggle("collapsed", collapsed);
   localStorage.setItem("sidebar_collapsed", String(collapsed));
 }
-if (sidebarEl) {
-  applySidebarCollapsed(localStorage.getItem("sidebar_collapsed") === "true");
-}
-if (sidebarToggleBtn) {
-  sidebarToggleBtn.onclick = () => {
-    applySidebarCollapsed(!(sidebarEl?.classList.contains("collapsed")));
-  };
-}
+setCollapsed(localStorage.getItem("sidebar_collapsed") === "true");
+toggleBtn?.addEventListener("click", () => setCollapsed(!sidebarEl?.classList.contains("collapsed")));
 
-const themeToggle = document.getElementById("theme-toggle");
-if (themeToggle) {
-  themeToggle.onclick = () => {
-    const root = document.documentElement;
-    root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
-  };
-}
+// المظهر
+document.getElementById("theme-toggle").onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  document.body.setAttribute("data-theme", next);
+};
 
+// تسجيل الدخول والخروج
 document.getElementById("login-google-btn").onclick = async () => {
   const errBox = document.getElementById("auth-error");
   errBox.textContent = "";
-  if (location.protocol === "file:") {
-    errBox.textContent = "افتح الموقع عبر Live Server في VS Code وليس كملف file:// حتى يعمل تسجيل الدخول.";
-    return;
-  }
   try {
     await signInWithPopup(auth, new GoogleAuthProvider());
   } catch (e) {
     errBox.textContent = "خطأ في الدخول: " + e.message;
   }
 };
-
 document.getElementById("logout-btn").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, async (user) => {
@@ -136,35 +223,29 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById("landing-view").style.display = "none";
     document.getElementById("app-view").style.display = "flex";
     document.getElementById("user-name").textContent = currentUser.name;
-    document.getElementById("user-avatar").textContent = currentUser.name[0]?.toUpperCase() || "U";
+    document.getElementById("user-avatar").textContent = currentUser.name?.[0]?.toUpperCase() || "U";
     document.getElementById("user-role").textContent = String(currentUser.role || "member").toUpperCase();
 
-    const canPost = ["owner", "alph", "alpha", "vip"].includes(String(currentUser.role || "").toLowerCase());
+    const roleLower = String(currentUser.role || "").toLowerCase();
+    const canPost = ["owner", "alph", "alpha", "vip"].includes(roleLower);
     document.getElementById("post-box").style.display = canPost ? "flex" : "none";
-
-    // زر المشرفين ظاهر للجميع
-    const consoleTab = document.getElementById("console-tab");
-    if (consoleTab) consoleTab.style.display = "block";
-
-    // صندوق الأوامر الإدارية لرتبتي owner و alph فقط
-    const consoleBox = document.getElementById("console-box");
-    if (consoleBox) {
-      const canManage = isStaffRank(currentUser.role);
-      consoleBox.style.display = (currentTab === "console" && canManage) ? "block" : "none";
-    }
+    document.getElementById("console-tab").style.display = "flex";
+    syncConsoleBox();
     render();
   });
 });
 
-document.querySelectorAll(".nav-btn").forEach((b) => {
-  b.onclick = () => {
+function syncConsoleBox() {
+  const consoleBox = document.getElementById("console-box");
+  consoleBox.style.display = (currentTab === "console" && isStaffRank(currentUser?.role)) ? "block" : "none";
+}
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.onclick = () => {
     document.querySelectorAll(".nav-btn").forEach((x) => x.classList.remove("active"));
-    b.classList.add("active");
-    currentTab = b.dataset.tab;
-    const consoleBox = document.getElementById("console-box");
-    if (consoleBox) {
-      consoleBox.style.display = (currentTab === "console" && isStaffRank(currentUser?.role)) ? "block" : "none";
-    }
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    syncConsoleBox();
     render();
   };
 });
@@ -213,7 +294,7 @@ window.reactPost = async (id, type) => {
 document.getElementById("cmd-run").onclick = async () => {
   const out = document.getElementById("cmd-output");
   if (!isStaffRank(currentUser?.role)) {
-    out.textContent = "هذا القسم مخصص للمشرفين (owner / alph) فقط.";
+    out.textContent = "الأوامر متاحة لرتبتي OWNER و ALPH فقط.";
     return;
   }
   const parts = document.getElementById("cmd-input").value.trim().split(/\s+/);
@@ -238,26 +319,55 @@ document.getElementById("cmd-run").onclick = async () => {
 
 function render() {
   const feed = document.getElementById("feed");
+
   if (currentTab === "console") {
     const staff = usersCache.filter((u) => isStaffRank(u.role));
     feed.innerHTML = staff.length
       ? staff.map((u) => `
           <div class="card post">
             <strong>${escapeHtml(u.name || u.email)}</strong>
-            <span class="role-badge">(${String(u.role).toUpperCase()})</span>
+            <span class="role-badge">${String(u.role).toUpperCase()}</span>
           </div>
         `).join("")
       : `<div class="card post"><p>لا يوجد مشرفون برتبة OWNER أو ALPH حالياً.</p></div>`;
     return;
   }
+
+  if (currentTab === "account") {
+    feed.innerHTML = `
+      <div class="card post">
+        <h3>معلومات الحساب</h3>
+        <p>الاسم: ${escapeHtml(currentUser?.name || "")}</p>
+        <p>البريد الإلكتروني: ${escapeHtml(currentUser?.email || "")}</p>
+        <p>الرتبة: <span class="role-badge">${String(currentUser?.role || "member").toUpperCase()}</span></p>
+        <p>UID: <code>${escapeHtml(currentUser?.uid || "")}</code></p>
+      </div>
+    `;
+    return;
+  }
+
   if (currentTab === "rules") {
-    feed.innerHTML = `<div class="card post"><h3>قوانين المنصة</h3><p>1. احترام الإدارة والأساتذة والتلاميذ.\n2. يمنع انتحال أي رتبة إدارية.\n3. المنصة مخصصة للأخبار والفروض بدون تعليقات جانبية.</p></div>`;
+    feed.innerHTML = `
+      <div class="card rules-box">
+        <h3>قوانين المنصة (100 بند)</h3>
+        <ol class="rules-list">
+          ${RULES_LINES.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
+        </ol>
+      </div>
+    `;
     return;
   }
+
   if (currentTab === "members") {
-    feed.innerHTML = usersCache.map((u) => `<div class="card post"><strong>${escapeHtml(u.name)}</strong> <span class="role-badge">(${String(u.role || "member").toUpperCase()})</span></div>`).join("");
+    feed.innerHTML = usersCache.map((u) => `
+      <div class="card post">
+        <strong>${escapeHtml(u.name)}</strong>
+        <span class="role-badge">${String(u.role || "member").toUpperCase()}</span>
+      </div>
+    `).join("");
     return;
   }
+
   const filtered = postsCache.filter((p) => p.category === currentTab);
   feed.innerHTML = filtered.length ? filtered.map((p) => `
     <div class="card post">
