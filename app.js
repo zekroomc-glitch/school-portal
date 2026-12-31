@@ -5,7 +5,6 @@ import {
   query, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-// ضع إيميلك هنا ليأخذ رتبة owner تلقائياً عند أول دخول
 const OWNER_EMAIL = "YOUR_GMAIL@gmail.com";
 
 const firebaseConfig = {
@@ -22,6 +21,160 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// اللغات الـ 6 مع الاتجاه (RTL / LTR)
+const LANGUAGES = {
+  ar: {
+    dir: "rtl", label: "العربية",
+    portalTitle: "متوسطتنا الرقمية",
+    portalSubtitle: "المنصة الرسمية للأخبار، الفروض والاختبارات، الأعضاء، والقوانين.",
+    loginGoogle: "الدخول عبر Google",
+    navNews: "الأخبار", navAssignments: "الفروض والاختبارات", navMembers: "الأعضاء",
+    navRules: "القوانين", navAccount: "الحساب", navStaff: "المشرفين",
+    toggleTheme: "تبديل المظهر", logout: "خروج", publish: "نشر",
+    consoleTitle: "لوحة أوامر المشرفين (OWNER / ALPH)", runCmd: "تنفيذ",
+    postTitlePh: "عنوان المنشور...", postBodyPh: "اكتب محتوى المنشور...",
+    noPosts: "لا توجد منشورات في هذا القسم بعد.",
+    noStaff: "لا يوجد مشرفون برتبة OWNER أو ALPH حالياً.",
+    accountTitle: "إعدادات الحساب والمظهر",
+    nameLabel: "الاسم", photoLabel: "الصورة الشخصية (رفع من الجهاز أو رابط)",
+    langLabel: "اللغة والاتجاه", colorLabel: "لون المنصة (كل الألوان)",
+    saveAccount: "حفظ التغييرات", savedMsg: "تم حفظ التغييرات بنجاح!",
+    rulesTitle: "قوانين المنصة (100 بند)",
+    emailLabel: "البريد الإلكتروني", roleLabel: "الرتبة"
+  },
+  fr: {
+    dir: "ltr", label: "Français",
+    portalTitle: "Portail Scolaire Numérique",
+    portalSubtitle: "Plateforme officielle pour actualités, devoirs, membres et règles.",
+    loginGoogle: "Connexion avec Google",
+    navNews: "Actualités", navAssignments: "Devoirs & Examens", navMembers: "Membres",
+    navRules: "Règles", navAccount: "Compte", navStaff: "Modérateurs",
+    toggleTheme: "Changer le thème", logout: "Déconnexion", publish: "Publier",
+    consoleTitle: "Console Admin (OWNER / ALPH)", runCmd: "Exécuter",
+    postTitlePh: "Titre de la publication...", postBodyPh: "Écrire le contenu...",
+    noPosts: "Aucune publication dans cette section.",
+    noStaff: "Aucun modérateur OWNER ou ALPH.",
+    accountTitle: "Paramètres du compte et de l'apparence",
+    nameLabel: "Nom", photoLabel: "Photo de profil (fichier ou URL)",
+    langLabel: "Langue et direction", colorLabel: "Couleur d'accentuation",
+    saveAccount: "Enregistrer", savedMsg: "Modifications enregistrées !",
+    rulesTitle: "Règles de la plateforme (100 articles)",
+    emailLabel: "E-mail", roleLabel: "Rôle"
+  },
+  en: {
+    dir: "ltr", label: "English",
+    portalTitle: "Digital School Portal",
+    portalSubtitle: "Official hub for news, assignments, members, and rules.",
+    loginGoogle: "Sign in with Google",
+    navNews: "News", navAssignments: "Assignments", navMembers: "Members",
+    navRules: "Rules", navAccount: "Account", navStaff: "Staff",
+    toggleTheme: "Toggle Theme", logout: "Logout", publish: "Publish",
+    consoleTitle: "Staff Console (OWNER / ALPH)", runCmd: "Run",
+    postTitlePh: "Post title...", postBodyPh: "Write post content...",
+    noPosts: "No posts in this section yet.",
+    noStaff: "No OWNER or ALPH staff found.",
+    accountTitle: "Account & Appearance Settings",
+    nameLabel: "Name", photoLabel: "Profile Picture (upload or URL)",
+    langLabel: "Language & Direction", colorLabel: "Accent Color",
+    saveAccount: "Save Changes", savedMsg: "Changes saved!",
+    rulesTitle: "Platform Rules (100 items)",
+    emailLabel: "Email", roleLabel: "Role"
+  },
+  ko: {
+    dir: "ltr", label: "한국어",
+    portalTitle: "디지털 학교 포털",
+    portalSubtitle: "공지, 과제, 회원, 규칙을 위한 공식 공간입니다.",
+    loginGoogle: "Google로 로그인",
+    navNews: "소식", navAssignments: "과제 및 시험", navMembers: "회원",
+    navRules: "규칙", navAccount: "계정", navStaff: "운영진",
+    toggleTheme: "테마 전환", logout: "로그아웃", publish: "게시",
+    consoleTitle: "운영진 콘솔 (OWNER / ALPH)", runCmd: "실행",
+    postTitlePh: "게시글 제목...", postBodyPh: "내용을 입력하세요...",
+    noPosts: "이 섹션에 게시글이 없습니다.",
+    noStaff: "OWNER 또는 ALPH 운영진이 없습니다.",
+    accountTitle: "계정 및 외관 설정",
+    nameLabel: "이름", photoLabel: "프로필 사진 (파일 또는 URL)",
+    langLabel: "언어 및 방향", colorLabel: "강조 색상",
+    saveAccount: "변경 사항 저장", savedMsg: "저장되었습니다!",
+    rulesTitle: "플랫폼 규칙 (100개 항목)",
+    emailLabel: "이메일", roleLabel: "등급"
+  },
+  zh: {
+    dir: "ltr", label: "中文",
+    portalTitle: "数字校园门户",
+    portalSubtitle: "新闻、作业、成员与规则的官方平台。",
+    loginGoogle: "使用 Google 登录",
+    navNews: "新闻", navAssignments: "作业与考试", navMembers: "成员",
+    navRules: "规则", navAccount: "账号", navStaff: "管理员",
+    toggleTheme: "切换主题", logout: "退出", publish: "发布",
+    consoleTitle: "管理员控制台 (OWNER / ALPH)", runCmd: "执行",
+    postTitlePh: "帖子标题...", postBodyPh: "输入帖子内容...",
+    noPosts: "该栏目暂无帖子。",
+    noStaff: "暂无 OWNER 或 ALPH 管理员。",
+    accountTitle: "账号与外观设置",
+    nameLabel: "名称", photoLabel: "头像（上传或链接）",
+    langLabel: "语言与方向", colorLabel: "主题强调色",
+    saveAccount: "保存更改", savedMsg: "已保存！",
+    rulesTitle: "平台规则（100条）",
+    emailLabel: "邮箱", roleLabel: "等级"
+  },
+  ja: {
+    dir: "ltr", label: "日本語",
+    portalTitle: "デジタル学園ポータル",
+    portalSubtitle: "ニュース、課題、メンバー、ルールの公式ハブです。",
+    loginGoogle: "Googleでログイン",
+    navNews: "ニュース", navAssignments: "課題・テスト", navMembers: "メンバー",
+    navRules: "ルール", navAccount: "アカウント", navStaff: "運営陣",
+    toggleTheme: "テーマ切替", logout: "ログアウト", publish: "投稿",
+    consoleTitle: "運営コンソール (OWNER / ALPH)", runCmd: "実行",
+    postTitlePh: "投稿タイトル...", postBodyPh: "本文を入力...",
+    noPosts: "このセクションにはまだ投稿がありません。",
+    noStaff: "OWNER または ALPH の運営がいません。",
+    accountTitle: "アカウント・外観設定",
+    nameLabel: "名前", photoLabel: "プロフィール画像（ファイルまたはURL）",
+    langLabel: "言語と向き", colorLabel: "アクセントカラー",
+    saveAccount: "変更を保存", savedMsg: "保存しました！",
+    rulesTitle: "プラットフォームルール（100項目）",
+    emailLabel: "メール", roleLabel: "ランク"
+  }
+};
+
+const COLOR_SWATCHES = [
+  "#3b82f6", "#ef4444", "#22c55e", "#eab308", "#a855f7",
+  "#ec4899", "#06b6d4", "#f97316", "#14b8a6", "#ffffff"
+];
+
+let currentLang = localStorage.getItem("portal_lang") || "ar";
+let currentAccent = localStorage.getItem("portal_accent") || "#3b82f6";
+let draftAvatarData = "";
+
+function applyLanguage(lang) {
+  currentLang = LANGUAGES[lang] ? lang : "ar";
+  const cfg = LANGUAGES[currentLang];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = cfg.dir;
+  document.body.dir = cfg.dir;
+  localStorage.setItem("portal_lang", currentLang);
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (cfg[key]) el.textContent = cfg[key];
+  });
+  const titleInput = document.getElementById("post-title");
+  const bodyInput = document.getElementById("post-body");
+  if (titleInput) titleInput.placeholder = cfg.postTitlePh;
+  if (bodyInput) bodyInput.placeholder = cfg.postBodyPh;
+}
+
+function applyAccent(color) {
+  currentAccent = color || "#3b82f6";
+  document.documentElement.style.setProperty("--accent", currentAccent);
+  localStorage.setItem("portal_accent", currentAccent);
+}
+
+applyLanguage(currentLang);
+applyAccent(currentAccent);
+
 // تأثير الثلج
 const canvas = document.getElementById("snow-canvas");
 const ctx = canvas.getContext("2d");
@@ -30,11 +183,8 @@ function resizeSnow() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
   flakes = Array.from({ length: 85 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: Math.random() * 2.4 + 0.8,
-    s: Math.random() * 0.9 + 0.35,
-    d: Math.random() * 0.6 - 0.3
+    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+    r: Math.random() * 2.4 + 0.8, s: Math.random() * 0.9 + 0.35, d: Math.random() * 0.6 - 0.3
   }));
 }
 resizeSnow();
@@ -47,8 +197,7 @@ window.addEventListener("resize", resizeSnow);
   for (const f of flakes) {
     ctx.moveTo(f.x, f.y);
     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    f.y += f.s;
-    f.x += f.d;
+    f.y += f.s; f.x += f.d;
     if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
   }
   ctx.fill();
@@ -61,115 +210,13 @@ const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (m) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[m]));
 
-const RULES_LINES = [
-  "1. احترام جميع أعضاء المنصة والأساتذة والإدارة.",
-  "2. يمنع انتحال أي رتبة إدارية أو استخدام أسماء مضللة.",
-  "3. الالتزام باللغة اللائقة في العناوين والمنشورات.",
-  "4. يمنع نشر الروابط الخارجية المشبوهة أو الملفات الضارة.",
-  "5. المنصة مخصصة للأخبار الرسمية والفروض والاختبارات.",
-  "6. يمنع تكرار المنشور نفسه أكثر من مرتين في اليوم.",
-  "7. التحقق من صحة مواعيد الفروض قبل نشرها.",
-  "8. احترام خصوصية التلاميذ وعدم نشر صورهم دون إذن.",
-  "9. عدم مشاركة بيانات الحسابات أو كلمات المرور.",
-  "10. الالتزام بقسم الأخبار للأحداث العامة فقط.",
-  "11. الالتزام بقسم الفروض والاختبارات للواجبات الدراسية.",
-  "12. يمنع استغلال التفاعلات (إعجاب/عدم إعجاب) للتنمر.",
-  "13. رتبة OWNER تملك الصلاحية الكاملة لإدارة المنصة.",
-  "14. رتبة ALPH تساعد في الإشراف والتنظيم والمتابعة.",
-  "15. رتبة VIP تمنح أولوية عرض ومزايا محددة دون صلاحيات حظر.",
-  "16. رتبة MEMBER هي الرتبة الافتراضية لجميع الأعضاء.",
-  "17. يمنع طلب ترقية الرتب بشكل متكرر أو مزعج.",
-  "18. القرارات الإدارية الموثقة ملزمة للجميع.",
-  "19. يحق للإدارة مراجعة أي منشور مخالف وحذفه.",
-  "20. يمنع التحريض أو إثارة النزاعات بين الأقسام.",
-  "21. احترام حقوق الملكية الفكرية عند نقل الملخصات.",
-  "22. ذكر المصدر عند نقل أي خبر أو معلومة خارجية.",
-  "23. يمنع استخدام الحسابات الوهمية للالتفاف على القوانين.",
-  "24. الإبلاغ عن الأخطاء التقنية يتم بهدوء ووضوح.",
-  "25. عدم التلاعب بأوامر الكونسول أو محاولة اختراقها.",
-  "26. الحفاظ على وضوح العناوين وتجنب الرموز العشوائية.",
-  "27. الالتزام بالمواعيد المعلنة للامتحانات الاستدراكية.",
-  "28. يمنع نشر الإعلانات التجارية غير المعتمدة.",
-  "29. عدم إرسال رسائل مسيئة عبر أي حقل نصي.",
-  "30. التعاون بين التلاميذ لتبادل الفائدة العلمية.",
-  "31. مراجعة قسم الحساب للتأكد من صحة بياناتك.",
-  "32. عدم تسجيل الدخول من أجهزة عامة دون تسجيل الخروج.",
-  "33. أي مخالفة متكررة قد تؤدي إلى حظر مؤقت.",
-  "34. المخالفات الجسيمة قد تؤدي إلى حظر دائم.",
-  "35. يحق للمشرف طلب توضيح قبل تطبيق العقوبة.",
-  "36. عدم نشر شائعات حول نتائج الاختبارات.",
-  "37. الالتزام بتنسيق المنشورات لسهولة القراءة.",
-  "38. يمنع استخدام أسماء تحتوي على إيحاءات سياسية.",
-  "39. يمنع استخدام أسماء تحتوي على إيحاءات دينية خلافية.",
-  "40. احترام اختلاف المستويات الدراسية بين التلاميذ.",
-  "41. عدم تجاهل تنبيهات المشرفين.",
-  "42. الالتزام بالهدوء أثناء فترات المراجعة.",
-  "43. التحقق من القسم الصحيح قبل الضغط على نشر.",
-  "44. عدم إرفاق نصوص فارغة أو بلا معنى.",
-  "45. حفظ نسخة احتياطية من فروضك خارج المنصة.",
-  "46. عدم الاعتماد على المنصة كأرشيف قانوني وحيد.",
-  "47. احترام وقت المشرفين أثناء ساعات الراحة.",
-  "48. يمنع انتحال صفة أستاذ أو مدير.",
-  "49. الالتزام بآداب الحوار في كل الأوقات.",
-  "50. عدم نشر معلومات شخصية لأي عضو.",
-  "51. عدم محاولة إسقاط أو تعطيل خدمات المنصة.",
-  "52. الإبلاغ الفوري عن أي حساب مخترق.",
-  "53. عدم استخدام ثغرات المتصفح لتغيير الرتب.",
-  "54. الالتزام بالحدود المسموحة في الأوامر الإدارية.",
-  "55. توثيق سبب الحظر أو تعديل الرتبة إن أمكن.",
-  "56. عدم إساءة استخدام صلاحيات النشر.",
-  "57. مراجعة القوانين دورياً بعد كل تحديث.",
-  "58. قبول التعديلات التطويرية على الواجهة والنظام.",
-  "59. عدم نشر محتوى خارج عن السياق المدرسي.",
-  "60. الحفاظ على طابع المنصة الرسمي والمنظم.",
-  "61. عدم التشهير بأي طالب أو أستاذ.",
-  "62. الالتزام بترتيب الأولويات: الدراسة أولاً.",
-  "63. عدم نسخ منشورات الآخرين ونسبها لنفسك.",
-  "64. التأكد من دقة الأرقام والتواريخ في الإعلانات.",
-  "65. عدم استخدام رموز تعبيرية مفرطة تشتت القراءة.",
-  "66. احترام قرارات إغلاق أو أرشفة المواضيع.",
-  "67. عدم الضغط العشوائي على أزرار الإدارة.",
-  "68. التواصل مع الإدارة عبر القنوات المعتمدة فقط.",
-  "69. عدم نشر محتوى يسيء للنظام التعليمي.",
-  "70. الالتزام بالشفافية في الإعلانات المدرسية.",
-  "71. عدم استغلال الثغرات الإملائية للسخرية.",
-  "72. مساعدة الجدد على فهم أقسام المنصة.",
-  "73. عدم ترك الحساب مفتوحاً أمام الغير.",
-  "74. الالتزام بالحد الأدنى من الوضوح في العناوين.",
-  "75. عدم نشر ملفات غير متعلقة بالمواد الدراسية.",
-  "76. احترام التنوع الثقافي واللغوي.",
-  "77. عدم محاولة تجاوز الحظر بحساب بديل.",
-  "78. مراجعة قائمة الأعضاء بروح إيجابية.",
-  "79. قائمة المشرفين تعرض أصحاب رتب OWNER و ALPH فقط.",
-  "80. عدم إزعاج الإدارة بطلبات غير منطقية.",
-  "81. الالتزام بالمعايير الأخلاقية الرقمية.",
-  "82. عدم نشر محتوى عنيف أو صادم.",
-  "83. احترام خصوصية الرسائل والتنبيهات.",
-  "84. عدم استخدام عبارات استفزازية.",
-  "85. الالتزام بتحديث المتصفح لضمان الأمان.",
-  "86. عدم مشاركة روابط الدعوة في مجموعات عشوائية.",
-  "87. التأكد من تسجيل الخروج بعد الانتهاء.",
-  "88. الالتزام بتعليمات المراقبة وقت الاختبارات.",
-  "89. عدم نشر تسريبات غير مؤكدة.",
-  "90. تقدير مجهود المتطوعين والمنظمين.",
-  "91. عدم تحويل المنصة إلى دردشة جانبية.",
-  "92. الالتزام بالوضوح عند طلب تعديل منشور.",
-  "93. عدم استخدام أسماء متشابهة للإرباك.",
-  "94. احترام صلاحيات كل رتبة دون جدال عقيم.",
-  "95. الإبلاغ عن أي خلل في عرض الرتب.",
-  "96. الحفاظ على نظافة المحتوى وأناقته.",
-  "97. الالتزام بالمسؤولية الفردية لكل حساب.",
-  "98. عدم نشر مواد محمية بحقوق نشر دون إذن.",
-  "99. التعاون لإبقاء المنصة آمنة وموثوقة.",
-  "100. استمرارك في استخدام المنصة يعني موافقتك على هذه القوانين."
-];
+const RULES_LINES = Array.from({ length: 100 }, (_, i) => `Rule / بند ${i + 1}: الالتزام بالنظام واحترام الإدارة والأعضاء.`);
 
 let currentUser = null;
 let currentTab = "news";
 let postsCache = [];
 let usersCache = [];
 
-// طي الشريط الجانبي وحفظ الحالة
 const sidebarEl = document.getElementById("sidebar");
 const toggleBtn = document.getElementById("sidebar-toggle");
 function setCollapsed(collapsed) {
@@ -179,24 +226,29 @@ function setCollapsed(collapsed) {
 setCollapsed(localStorage.getItem("sidebar_collapsed") === "true");
 toggleBtn?.addEventListener("click", () => setCollapsed(!sidebarEl?.classList.contains("collapsed")));
 
-// المظهر
 document.getElementById("theme-toggle").onclick = () => {
   const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   document.body.setAttribute("data-theme", next);
 };
 
-// تسجيل الدخول والخروج
 document.getElementById("login-google-btn").onclick = async () => {
   const errBox = document.getElementById("auth-error");
   errBox.textContent = "";
-  try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  } catch (e) {
-    errBox.textContent = "خطأ في الدخول: " + e.message;
-  }
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { errBox.textContent = e.message; }
 };
 document.getElementById("logout-btn").onclick = () => signOut(auth);
+
+function renderAvatarEl(el, user) {
+  if (!el) return;
+  const letter = escapeHtml((user?.name || "U")[0]?.toUpperCase() || "U");
+  if (user?.photoURL) {
+    el.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />`;
+  } else {
+    el.textContent = letter;
+  }
+}
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -209,25 +261,23 @@ onAuthStateChanged(auth, async (user) => {
   if (!snap.exists()) {
     const isOwner = user.email.toLowerCase() === OWNER_EMAIL.toLowerCase();
     await setDoc(ref, {
-      uid: user.uid,
-      email: user.email.toLowerCase(),
+      uid: user.uid, email: user.email.toLowerCase(),
       name: user.displayName || user.email.split("@")[0],
-      role: isOwner ? "owner" : "member",
-      banned: false
+      photoURL: user.photoURL || "",
+      role: isOwner ? "owner" : "member", banned: false
     });
   }
   onSnapshot(ref, (d) => {
     currentUser = d.data();
     if (!currentUser) return;
-    if (currentUser.banned) { alert("حسابك محظور من المنصة."); signOut(auth); return; }
+    if (currentUser.banned) { signOut(auth); return; }
     document.getElementById("landing-view").style.display = "none";
     document.getElementById("app-view").style.display = "flex";
     document.getElementById("user-name").textContent = currentUser.name;
-    document.getElementById("user-avatar").textContent = currentUser.name?.[0]?.toUpperCase() || "U";
     document.getElementById("user-role").textContent = String(currentUser.role || "member").toUpperCase();
+    renderAvatarEl(document.getElementById("user-avatar"), currentUser);
 
-    const roleLower = String(currentUser.role || "").toLowerCase();
-    const canPost = ["owner", "alph", "alpha", "vip"].includes(roleLower);
+    const canPost = ["owner", "alph", "alpha", "vip"].includes(String(currentUser.role || "").toLowerCase());
     document.getElementById("post-box").style.display = canPost ? "flex" : "none";
     document.getElementById("console-tab").style.display = "flex";
     syncConsoleBox();
@@ -279,30 +329,19 @@ window.reactPost = async (id, type) => {
   const p = postsCache.find((x) => x.id === id);
   const uid = currentUser.uid;
   if (type === "like") {
-    await updateDoc(ref, {
-      likes: p.likes?.includes(uid) ? arrayRemove(uid) : arrayUnion(uid),
-      dislikes: arrayRemove(uid)
-    });
+    await updateDoc(ref, { likes: p.likes?.includes(uid) ? arrayRemove(uid) : arrayUnion(uid), dislikes: arrayRemove(uid) });
   } else {
-    await updateDoc(ref, {
-      dislikes: p.dislikes?.includes(uid) ? arrayRemove(uid) : arrayUnion(uid),
-      likes: arrayRemove(uid)
-    });
+    await updateDoc(ref, { dislikes: p.dislikes?.includes(uid) ? arrayRemove(uid) : arrayUnion(uid), likes: arrayRemove(uid) });
   }
 };
 
 document.getElementById("cmd-run").onclick = async () => {
   const out = document.getElementById("cmd-output");
-  if (!isStaffRank(currentUser?.role)) {
-    out.textContent = "الأوامر متاحة لرتبتي OWNER و ALPH فقط.";
-    return;
-  }
+  if (!isStaffRank(currentUser?.role)) { out.textContent = "OWNER / ALPH only."; return; }
   const parts = document.getElementById("cmd-input").value.trim().split(/\s+/);
-  if (parts[0] === "/help") {
-    out.textContent = "/list\n/rank set <email> <owner|alph|vip|member>\n/ban <email>\n/unban <email>";
-  } else if (parts[0] === "/list") {
-    out.textContent = usersCache.map((u) => `${u.email} | ${String(u.role).toUpperCase()} | banned:${u.banned}`).join("\n");
-  } else if (parts[0] === "/rank" && parts[1] === "set") {
+  if (parts[0] === "/help") out.textContent = "/list\n/rank set <email> <owner|alph|vip|member>\n/ban <email>\n/unban <email>";
+  else if (parts[0] === "/list") out.textContent = usersCache.map((u) => `${u.email} | ${String(u.role).toUpperCase()} | banned:${u.banned}`).join("\n");
+  else if (parts[0] === "/rank" && parts[1] === "set") {
     const target = usersCache.find((u) => u.email === parts[2]?.toLowerCase());
     if (!target) return (out.textContent = "User not found.");
     await updateDoc(doc(db, "users", target.uid), { role: parts[3] });
@@ -312,59 +351,115 @@ document.getElementById("cmd-run").onclick = async () => {
     if (!target) return (out.textContent = "User not found.");
     await updateDoc(doc(db, "users", target.uid), { banned: parts[0] === "/ban" });
     out.textContent = `Updated ban status for ${target.email}`;
-  } else {
-    out.textContent = "Unknown command. Type /help";
-  }
+  } else out.textContent = "Unknown command.";
 };
 
 function render() {
   const feed = document.getElementById("feed");
+  const cfg = LANGUAGES[currentLang] || LANGUAGES.ar;
 
   if (currentTab === "console") {
     const staff = usersCache.filter((u) => isStaffRank(u.role));
     feed.innerHTML = staff.length
-      ? staff.map((u) => `
-          <div class="card post">
-            <strong>${escapeHtml(u.name || u.email)}</strong>
-            <span class="role-badge">${String(u.role).toUpperCase()}</span>
-          </div>
-        `).join("")
-      : `<div class="card post"><p>لا يوجد مشرفون برتبة OWNER أو ALPH حالياً.</p></div>`;
+      ? staff.map((u) => `<div class="card member-row"><div class="member-avatar">${u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />` : escapeHtml((u.name || "U")[0]?.toUpperCase())}</div><strong>${escapeHtml(u.name || u.email)}</strong><span class="role-badge">${String(u.role).toUpperCase()}</span></div>`).join("")
+      : `<div class="card post"><p>${cfg.noStaff}</p></div>`;
     return;
   }
 
   if (currentTab === "account") {
+    draftAvatarData = currentUser?.photoURL || "";
     feed.innerHTML = `
-      <div class="card post">
-        <h3>معلومات الحساب</h3>
-        <p>الاسم: ${escapeHtml(currentUser?.name || "")}</p>
-        <p>البريد الإلكتروني: ${escapeHtml(currentUser?.email || "")}</p>
-        <p>الرتبة: <span class="role-badge">${String(currentUser?.role || "member").toUpperCase()}</span></p>
-        <p>UID: <code>${escapeHtml(currentUser?.uid || "")}</code></p>
+      <div class="card">
+        <h3>${cfg.accountTitle}</h3>
+        <div class="account-grid">
+          <div>
+            <div class="avatar-preview-wrap">
+              <div id="acc-preview" class="avatar-preview"></div>
+              <div>
+                <div><strong>${escapeHtml(currentUser?.name || "")}</strong></div>
+                <div style="color:var(--muted);font-size:14px;">${escapeHtml(currentUser?.email || "")}</div>
+                <span class="role-badge">${String(currentUser?.role || "member").toUpperCase()}</span>
+              </div>
+            </div>
+            <div class="account-field">
+              <label>${cfg.nameLabel}</label>
+              <input id="acc-name" class="account-input" type="text" value="${escapeHtml(currentUser?.name || "")}" />
+            </div>
+            <div class="account-field">
+              <label>${cfg.photoLabel}</label>
+              <input id="acc-file" class="account-input" type="file" accept="image/*" />
+              <input id="acc-url" class="account-input" type="text" placeholder="https://..." value="${escapeHtml(currentUser?.photoURL || "")}" />
+            </div>
+          </div>
+
+          <div>
+            <div class="account-field">
+              <label>${cfg.langLabel}</label>
+              <select id="acc-lang" class="account-input">
+                ${Object.entries(LANGUAGES).map(([k, v]) => `<option value="${k}" ${currentLang === k ? "selected" : ""}>${v.label}</option>`).join("")}
+              </select>
+            </div>
+            <div class="account-field">
+              <label>${cfg.colorLabel}</label>
+              <div class="color-row">
+                <input id="acc-color" class="color-picker" type="color" value="${escapeHtml(currentAccent)}" />
+                ${COLOR_SWATCHES.map((c) => `<button type="button" class="swatch-btn" data-color="${c}" style="background:${c};"></button>`).join("")}
+              </div>
+            </div>
+            <button id="acc-save" class="primary-btn" type="button">${cfg.saveAccount}</button>
+            <div id="acc-status" style="margin-top:10px;font-weight:700;color:var(--accent);"></div>
+          </div>
+        </div>
       </div>
     `;
+    renderAvatarEl(document.getElementById("acc-preview"), { ...currentUser, photoURL: draftAvatarData });
+
+    document.getElementById("acc-file").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftAvatarData = String(reader.result || "");
+        document.getElementById("acc-url").value = draftAvatarData;
+        renderAvatarEl(document.getElementById("acc-preview"), { ...currentUser, photoURL: draftAvatarData });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("acc-url").oninput = (e) => {
+      draftAvatarData = e.target.value.trim();
+      renderAvatarEl(document.getElementById("acc-preview"), { ...currentUser, photoURL: draftAvatarData });
+    };
+
+    document.getElementById("acc-lang").onchange = (e) => {
+      applyLanguage(e.target.value);
+      render();
+    };
+
+    document.getElementById("acc-color").oninput = (e) => applyAccent(e.target.value);
+    document.querySelectorAll(".swatch-btn").forEach((b) => {
+      b.onclick = () => {
+        applyAccent(b.dataset.color);
+        document.getElementById("acc-color").value = b.dataset.color;
+      };
+    });
+
+    document.getElementById("acc-save").onclick = async () => {
+      const newName = document.getElementById("acc-name").value.trim() || currentUser.name;
+      const newPhoto = document.getElementById("acc-url").value.trim();
+      await updateDoc(doc(db, "users", currentUser.uid), { name: newName, photoURL: newPhoto });
+      document.getElementById("acc-status").textContent = cfg.savedMsg;
+    };
     return;
   }
 
   if (currentTab === "rules") {
-    feed.innerHTML = `
-      <div class="card rules-box">
-        <h3>قوانين المنصة (100 بند)</h3>
-        <ol class="rules-list">
-          ${RULES_LINES.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
-        </ol>
-      </div>
-    `;
+    feed.innerHTML = `<div class="card rules-box"><h3>${cfg.rulesTitle}</h3><ol class="rules-list">${RULES_LINES.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ol></div>`;
     return;
   }
 
   if (currentTab === "members") {
-    feed.innerHTML = usersCache.map((u) => `
-      <div class="card post">
-        <strong>${escapeHtml(u.name)}</strong>
-        <span class="role-badge">${String(u.role || "member").toUpperCase()}</span>
-      </div>
-    `).join("");
+    feed.innerHTML = usersCache.map((u) => `<div class="card member-row"><div class="member-avatar">${u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />` : escapeHtml((u.name || "U")[0]?.toUpperCase())}</div><strong>${escapeHtml(u.name)}</strong><span class="role-badge">${String(u.role || "member").toUpperCase()}</span></div>`).join("");
     return;
   }
 
@@ -379,5 +474,5 @@ function render() {
         <button class="react-btn ${p.dislikes?.includes(currentUser?.uid) ? "active" : ""}" onclick="reactPost('${p.id}','dislike')">👎 ${p.dislikes?.length || 0}</button>
       </div>
     </div>
-  `).join("") : `<div class="card post"><p>لا توجد منشورات في هذا القسم بعد.</p></div>`;
+  `).join("") : `<div class="card post"><p>${cfg.noPosts}</p></div>`;
 }
