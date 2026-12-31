@@ -6,7 +6,7 @@
   <title>متوسطتنا الرقمية</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-theme="dark">
+<body data-theme="dark" data-accent="gray">
   <canvas id="snow-canvas"></canvas>
 
   <section id="landing-view" class="landing-view">
@@ -21,7 +21,7 @@
 
   <div id="app-view" class="app-view" style="display: none;">
     <main class="main-content">
-      <div id="post-box" class="card post-box" style="display: none;">
+      <div id="post-box" class="post-box" style="display: none;">
         <input id="post-title" type="text" placeholder="عنوان المنشور..." />
         <textarea id="post-body" rows="3" placeholder="اكتب محتوى المنشور..."></textarea>
         <div class="post-actions">
@@ -33,7 +33,7 @@
         </div>
       </div>
 
-      <div id="console-box" class="card console-box" style="display: none;">
+      <div id="console-box" class="console-box" style="display: none;">
         <h3 data-i18n="consoleTitle">لوحة أوامر المشرفين (OWNER / ALPH)</h3>
         <div class="cmd-row">
           <input id="cmd-input" type="text" placeholder="/help أو /list أو /rank set email owner" />
