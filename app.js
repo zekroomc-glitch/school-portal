@@ -5,7 +5,7 @@ import {
   query, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-const OWNER_EMAIL = "YOUR_GMAIL@gmail.com";
+const OWNER_EMAIL = "zekroo.mc@gmail.com";
 
 const firebaseConfig = {
   apiKey: "AIzaSyARQeeDm2GtvttPsZnEdWWY5A8MFwiWzRU",
